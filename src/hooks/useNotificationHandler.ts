@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import { Alert } from 'react-native';
 import { Store } from '@/redux/Store/store';
 import { setStatus, FixerStatus } from '@/redux/Reducers/statusSlice';
 import { useToast } from '@/context/ToastContext';
@@ -26,7 +25,7 @@ interface NotificationHandlerProps {
 export const useNotificationHandler = ({
   type,
   bookingId,
-  onCompleteJob,
+  onCompleteJob: _onCompleteJob,
 }: NotificationHandlerProps) => {
   const { showToast } = useToast();
   useEffect(() => {

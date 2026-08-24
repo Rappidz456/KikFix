@@ -72,6 +72,8 @@ import { generateTimeOptions } from '@/utils/format_time';
 import useOnCompleteJob from '@/hooks/useOnCompleteJob';
 import JobAcceptanceSheet from '@/components/JobAcceptance';
 import BuyMoreTimeSheet from '@/components/BuyMoreTimeSheet';
+import { useFcmDashboardSync } from '@/hooks/useFcmDashboardSync';
+import monitoring from '@/services/monitoring';
 
 const KikFixDashboard = () => {
   const {
@@ -112,174 +114,33 @@ const KikFixDashboard = () => {
     dashboard_info();
   }, []);
 
-  React.useEffect(() => {
-    messaging().setBackgroundMessageHandler(async remoteMessage => {
-      console.log('setBackgroundMessageHandler triggered:', remoteMessage);
-
-      let parsed: any = null;
-
-      // Parse only if body is a string
-      if (remoteMessage?.data?.body) {
-        try {
-          parsed = JSON.parse(remoteMessage.data.body as string);
-        } catch (e) {
-          console.error('Failed to parse notification body', e);
-          return;
-        }
-      }
-
-      if (parsed?.booking_id) {
-        const bookingId = parsed.booking_id;
-        try {
-          Store.dispatch(incrementUnreadCount(bookingId as string));
-          console.log(
-            `Messages updated & unread count incremented for booking ${bookingId}`,
-          );
-        } catch (err) {
-          console.error('Failed to update chat on notification:', err);
-        }
-      } else {
-        console.warn('No booking_id found in notification');
-      }
-    });
-  }, []);
-
-  React.useEffect(() => {
-    console.log('Booking_data from dashboard', user_data);
-  }, []);
-
-  useEffect(() => {
-    const unsubscribe = registerOnMessage(async (remoteMessage: any) => {
-      let parsed: any = null;
-
-      // Parse only if body is a string
-      if (remoteMessage?.data?.body) {
-        try {
-          parsed = JSON.parse(remoteMessage.data.body as string);
-        } catch (e) {
-          console.error('Failed to parse notification body', e);
-          return;
-        }
-      }
-      if (parsed.booking_id) {
-        const bookingId = parsed.booking_id;
-        console.log(bookingId);
-        Store.dispatch(incrementUnreadCount(bookingId));
-      }
-      console.log('Got message:', remoteMessage);
-    });
-    return unsubscribe;
-  }, []);
-
-  React.useEffect(() => {
-    const unsubscribeForeground = registerOnMessage(
-      async (remoteMessage: any) => {
-        console.log('Foreground FCM:', remoteMessage.data);
-        try {
-          if (remoteMessage.data) {
-            const res = await get_all_notification(''); // first page
-            const pagination = res.pagination;
-            const backendUnread = pagination.total_count;
-            console.log(backendUnread);
-            Store.dispatch(setUnreadCount(backendUnread));
-          }
-        } catch (err) {
-          console.error('Failed to fetch unread count:', err);
-        }
-      },
-    );
-    return () => {
-      unsubscribeForeground();
-    };
-  }, []);
-
-  // --- Track app state ---
+  useFcmDashboardSync({ onRefreshJobs: dashboard_info });
 
   useEffect(() => {
     const subscription = AppState.addEventListener(
       'change',
       async nextAppState => {
-        console.log(
-          'Insight ad AppState:',
-          appState.current,
-          '->',
-          nextAppState,
-        );
-        // Detect if app is coming back to foreground
         if (
-          appState.current.match(/inactive|background/) ||
+          appState.current.match(/inactive|background/) &&
           nextAppState === 'active'
         ) {
-          console.log('Inside if', appState.current, '->', nextAppState);
-          console.log('🔄 App returned to foreground → refreshing jobs');
-          const res = await get_all_notification(''); // first page
-          const pagination = res.pagination;
-          const backendUnread = pagination.total_count;
-          console.log(backendUnread);
-          dashboard_info();
-          registerBackgroundHandler((remoteMessage: any) => {
-            let parsed: any = null;
-
-            // Parse only if body is a string
-            if (remoteMessage?.data?.body) {
-              try {
-                parsed = JSON.parse(remoteMessage.data.body as string);
-              } catch (e) {
-                console.error('❌ Failed to parse notification body', e);
-                return;
-              }
-            }
-
-            if (parsed.booking_id) {
-              try {
-                // Call API to fetch latest messages
-                Store.dispatch(
-                  incrementUnreadCount(parsed?.booking_id as string),
-                );
-                console.log('✅ Messages updated & unread count incremented');
-              } catch (err) {
-                console.error('❌ Failed to update chat on notification:', err);
-              }
-            }
-          });
-          registerBackgroundHandler((remoteMessage: any) => {
-            let parsed: any = null;
-
-            // Parse only if body is a string
-            if (remoteMessage?.data?.body) {
-              try {
-                parsed = JSON.parse(remoteMessage.data.body as string);
-              } catch (e) {
-                console.error('❌ Failed to parse notification body', e);
-                return;
-              }
-            }
-
-            if (parsed.id && parsed.notification_type) {
-              useNotificationHandler({
-                type: parsed.notification_type,
-                bookingId: parsed.id,
-                // onCompleteJob: onCompleteJob,
-              });
-            }
-          });
-          Store.dispatch(setUnreadCount(backendUnread));
-          console.log('Unread', chat_messages);
-          if (serviceStatuses) {
+          try {
+            const res = await get_all_notification('');
+            const backendUnread = res?.pagination?.total_count ?? 0;
+            Store.dispatch(setUnreadCount(backendUnread));
+            dashboard_info();
+            pusher_initialize();
+          } catch (error) {
+            monitoring.captureError(error, { source: 'appstate_refresh' });
           }
-          pusher_initialize();
         }
         appState.current = nextAppState;
-        return;
       },
     );
-
-    return () => {
-      subscription.remove();
-    };
+    return () => subscription.remove();
   }, []);
 
-  React.useEffect(() => {
+  useEffect(() => {
     let pusher: Pusher | null | any = null;
     const setupPusher = async () => {
       pusher = await pusher_initialize();
@@ -287,12 +148,10 @@ const KikFixDashboard = () => {
     setupPusher();
     return () => {
       if (pusher) {
-        console.log('Pusher disconnected on unmount');
+        monitoring.track('pusher_disconnected');
       }
     };
   }, []);
-
-  React.useEffect(() => {}, []);
 
   const handleRateFixer = (bookingId: string, userId: string, type: string) => {
     openBottomSheet(
