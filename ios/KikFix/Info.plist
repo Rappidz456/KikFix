@@ -31,10 +31,19 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
-	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>We use your location to show nearby services.</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.kikfix</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>kikfix</string>
+			</array>
+		</dict>
+	</array>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string></string>
+	<string>KikFix uses your location to show nearby Fixers and set job addresses.</string>
 	<key>RCTNewArchEnabled</key>
 	<true/>
 	<key>UIAppFonts</key>
@@ -60,16 +69,8 @@
 	</array>
 	<key>UIBackgroundModes</key>
 	<array>
-		<string>bluetooth-peripheral</string>
-		<string>audio</string>
-		<string>push-to-talk</string>
-		<string>location</string>
-		<string>external-accessory</string>
-		<string>fetch</string>
 		<string>remote-notification</string>
-		<string>bluetooth-central</string>
-		<string>nearby-interaction</string>
-		<string>voip</string>
+		<string>fetch</string>
 	</array>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
@@ -86,10 +87,10 @@
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>This app requires camera access</string>
+	<string>KikFix needs camera access so you can attach photos to your profile or job request.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>This app needs access to your photo library</string>
+	<string>KikFix needs photo library access so you can attach images to your profile or job request.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>This app needs permission to save photos</string>
+	<string>KikFix needs permission to save images you capture for a job.</string>
 </dict>
 </plist>

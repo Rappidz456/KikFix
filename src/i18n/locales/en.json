@@ -52,20 +52,20 @@
     "choose": "Your trusted marketplace for home services",
     "trusted": "Trusted by thousands of homeowners and service professionals across the country",
     "step1": {
-      "title": "Fix Your Kicks",
-      "description": "Professional sneaker repair and restoration services"
+      "title": "Book Trusted Fixers",
+      "description": "Find verified home-service professionals in your area"
     },
     "step2": {
       "title": "Expert Care",
-      "description": "Our certified technicians bring your shoes back to life"
+      "description": "Certified Fixers handle repairs, installs, and maintenance"
     },
     "step3": {
       "title": "Fast Service",
-      "description": "Quick turnaround times with quality guaranteed"
+      "description": "Flexible scheduling with clear timelines and updates"
     },
     "step4": {
       "title": "Get Started",
-      "description": "Book your first repair and experience the difference"
+      "description": "Book your first home service and track it in the app"
     },
     "skip": "Skip",
     "next": "Next",
@@ -83,11 +83,11 @@
   },
   "services": {
     "title": "Our Services",
-    "sneakerRepair": "Sneaker Repair",
-    "soleReplacement": "Sole Replacement",
-    "colorRestoration": "Color Restoration",
-    "deepCleaning": "Deep Cleaning",
-    "customization": "Customization",
+    "sneakerRepair": "Home Repair",
+    "soleReplacement": "Plumbing",
+    "colorRestoration": "Electrical",
+    "deepCleaning": "Cleaning",
+    "customization": "Custom Jobs",
     "bookService": "Book Service",
     "viewDetails": "View Details"
   },

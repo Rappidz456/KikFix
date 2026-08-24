@@ -34,7 +34,7 @@ local.properties
 .cxx/
 *.keystore
 *.jks
-!debug.keystore
+!android/app/debug.keystore
 .kotlin/
 
 # node.js
@@ -82,7 +82,11 @@ yarn-error.log
 .env.development.local
 .env.test.local
 .env.production.local
-# env files
-.env
 .env.staging
 .env.prod
+
+# Android release signing (never commit secrets)
+android/keystore.properties
+
+# License report (regenerate with npm run licenses)
+docs/licenses-report.json

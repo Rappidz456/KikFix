@@ -38,20 +38,20 @@
   "onboarding": {
     "welcome": "Bienvenido a KikFix",
     "step1": {
-      "title": "Arregla tus Zapatillas",
-      "description": "Servicios profesionales de reparación y restauración de zapatillas"
+      "title": "Reserva Fixers de confianza",
+      "description": "Encuentra profesionales verificados de servicios para el hogar"
     },
     "step2": {
       "title": "Cuidado Experto",
-      "description": "Nuestros técnicos certificados devuelven la vida a tus zapatos"
+      "description": "Fixers certificados para reparaciones, instalaciones y mantenimiento"
     },
     "step3": {
       "title": "Servicio Rápido",
-      "description": "Tiempos de entrega rápidos con calidad garantizada"
+      "description": "Horarios flexibles con actualizaciones claras"
     },
     "step4": {
       "title": "Comenzar",
-      "description": "Reserva tu primera reparación y experimenta la diferencia"
+      "description": "Reserva tu primer servicio para el hogar y síguelo en la app"
     },
     "skip": "Saltar",
     "next": "Siguiente",
@@ -69,11 +69,11 @@
   },
   "services": {
     "title": "Nuestros Servicios",
-    "sneakerRepair": "Reparación de Zapatillas",
-    "soleReplacement": "Reemplazo de Suela",
-    "colorRestoration": "Restauración de Color",
-    "deepCleaning": "Limpieza Profunda",
-    "customization": "Personalización",
+    "sneakerRepair": "Reparación del hogar",
+    "soleReplacement": "Plomería",
+    "colorRestoration": "Electricidad",
+    "deepCleaning": "Limpieza",
+    "customization": "Trabajos a medida",
     "bookService": "Reservar Servicio",
     "viewDetails": "Ver Detalles"
   },

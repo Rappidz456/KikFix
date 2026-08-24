@@ -1,97 +1,162 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# KikFix
 
-# Getting Started
+Customer mobile app for the **KikFix** home-services marketplace. Homeowners discover verified Fixers, book jobs, track progress in real time, chat, pay, and rate completed work.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+| | |
+|---|---|
+| **Platform** | React Native 0.80 (iOS & Android) |
+| **Language** | TypeScript |
+| **State** | Redux Toolkit + redux-persist |
+| **UI** | NativeWind 4 · design-system tokens · Poppins |
+| **Realtime** | Firebase Cloud Messaging · Pusher |
+| **Maps** | Google Places / Geocoding |
 
-## Step 1: Start Metro
+> This repository is the **customer client**. The Laravel-style API and Fixer provider apps are separate systems. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+---
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+## Product capabilities
 
-```sh
-# Using npm
-npm start
+- Auth: register, login, OTP verification, password reset
+- Multi-step booking: category → subcategory → service → job details → location/timing → fixer selection → confirmation
+- Job lifecycle: pending offers, accept/counter, track, complete, rate
+- In-app chat (Pusher) and push notifications (FCM) with deep links (`kikfix://app/...`)
+- Profile: addresses, payment cards, language (en / es / fr / ar)
 
-# OR using Yarn
-yarn start
+---
+
+## Quick start
+
+### Prerequisites
+
+- Node.js ≥ 18
+- JDK 17+, Android Studio (Android)
+- Xcode + CocoaPods (iOS, macOS only)
+- Copy an env template to `.env` (see below)
+
+### Install
+
+```bash
+npm install
+# iOS only
+bundle install && bundle exec pod install
 ```
 
-## Step 2: Build and run your app
+### Environment
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+```bash
+# Unix / Git Bash
+cp env.example .env
 
-### Android
-
-```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
+# Windows PowerShell
+Copy-Item env.example .env
 ```
 
-### iOS
+Required keys (see `env.example`):
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+| Variable | Purpose |
+|----------|---------|
+| `API_BASE_URL` | Backend host |
+| `API_KEY` | Google Places / Geocoding |
+| `PUSHER_KEY` | Realtime chat / booking events |
+| `SENTRY_DSN` | Optional crash reporting |
+| `GOOGLE_ANALYTICS_ID` | Optional analytics |
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+Templates: `env.example` (dev), `env.staging`, `env.production`.
 
-```sh
-bundle install
+### Run
+
+```bash
+npm start                 # Metro
+npm run android:dev       # Android + env.example
+npm run ios:dev           # iOS + env.example
+npm run android:staging   # staging env
+npm run android:prod      # production env
 ```
 
-Then, and every time you update your native dependencies, run:
+---
 
-```sh
-bundle exec pod install
+## Project structure
+
+```
+src/
+  domain/          # Product rules (booking steps, statuses) — unique KikFix logic
+  screens/         # Auth + Customer UI
+  components/      # Reusable UI + booking step widgets
+  navigation/      # Stack + bottom tabs
+  services/        # HTTP, Pusher, monitoring
+  redux/           # Store, slices, persistence
+  hooks/           # Booking, dashboard, payments, addresses
+  design-system/   # colors, typography, spacing
+  i18n/            # Locales
+  utils/           # Formatting, FCM, location helpers
+docs/              # Architecture, API, security, domain, licenses
 ```
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+Path alias: `@/*` → `src/*`.
 
-```sh
-# Using npm
-npm run ios
+---
 
-# OR using Yarn
-yarn ios
+## Documentation
+
+| Doc | Description |
+|-----|-------------|
+| [Architecture & data flow](docs/ARCHITECTURE.md) | Layers, booking flow, realtime |
+| [Client API usage](docs/API.md) | Endpoints and auth |
+| [Core domain logic](docs/CORE_DOMAIN.md) | Booking steps & business rules |
+| [Security](docs/SECURITY.md) | Secrets, signing, permissions |
+| [Third-party licenses](docs/THIRD_PARTY_LICENSES.md) | Dependency license inventory |
+| [i18n guide](I18N_USAGE.md) | Translation usage |
+
+---
+
+## Quality gates
+
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run test:coverage
+npm run licenses          # regenerate third-party license summary when deps change
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+CI runs lint, typecheck, and tests on every push/PR to `main` (see `.github/workflows/ci.yml`).
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+---
 
-## Step 3: Modify your app
+## Release signing (Android)
 
-Now that you have successfully run the app, let's make changes!
+Release builds must **not** use the debug keystore. Create `android/keystore.properties` (gitignored) from the example:
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+```bash
+cp android/keystore.properties.example android/keystore.properties
+# fill storeFile, storePassword, keyAlias, keyPassword
+```
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+See [docs/SECURITY.md](docs/SECURITY.md).
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+---
 
-## Congratulations! :tada:
+## Monitoring
 
-You've successfully run and modified your React Native App. :partying_face:
+Feature flags in `.env`:
 
-### Now what?
+- `ENABLE_CRASH_REPORTING` + `SENTRY_DSN` → crash/error reporting via `src/services/monitoring`
+- `ENABLE_ANALYTICS` + `GOOGLE_ANALYTICS_ID` → analytics events via the same module
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+Wire a concrete SDK (e.g. Sentry) in production by setting DSN and enabling the flags; the client already routes through a single monitoring facade.
 
-# Troubleshooting
+---
 
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
+## License
 
-# Learn More
+MIT — see [LICENSE](LICENSE). Third-party packages retain their own licenses; see [docs/THIRD_PARTY_LICENSES.md](docs/THIRD_PARTY_LICENSES.md).
 
-To learn more about React Native, take a look at the following resources:
+---
 
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+## Contributing
+
+1. Branch from `main`
+2. Keep changes focused; prefer extracting logic into `src/domain` or hooks over growing screens
+3. Add/adjust unit tests for pure logic
+4. Ensure `lint`, `typecheck`, and `test` pass before opening a PR

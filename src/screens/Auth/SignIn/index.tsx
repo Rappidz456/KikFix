@@ -3,7 +3,6 @@ import { View, Text, SafeAreaView, StatusBar, Platform } from 'react-native';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Formik } from 'formik';
-import * as Yup from 'yup';
 import { PhoneInput, PhoneInputRef } from 'rn-phone-input-field';
 import { colors, typography } from '@/design-system';
 import CustomButton from '@/components/Button';
@@ -24,6 +23,8 @@ import KikFixLogo from '../../../assets/images/KikFixLogo.svg';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { useToast } from '@/context/ToastContext';
 import { styles } from './styles';
+import { LoginSchema, RegisterSchema } from './validation';
+import monitoring from '@/services/monitoring';
 
 export default function AuthScreen() {
   const [activeTab, setActiveTab] = useState<'login' | 'register'>('login');
@@ -33,27 +34,6 @@ export default function AuthScreen() {
   const navigation = useNavigation<NavigationProp<StackParamList>>();
   const phoneInputRef = React.useRef<PhoneInputRef>(null);
   const { showToast } = useToast();
-
-  const LoginSchema = Yup.object().shape({
-    email: Yup.string().email('Invalid email').required('Email is required.'),
-    password: Yup.string().required('Password is required.'),
-  });
-
-  const RegisterSchema = Yup.object().shape({
-    fullName: Yup.string().required('First Name is required.'),
-    lastName: Yup.string().required('Last Name is required.'),
-    username: Yup.string().required('Username is required.'),
-    regEmail: Yup.string()
-      .email('Invalid email')
-      .required('Email is required.'),
-    regPassword: Yup.string()
-      .min(6, 'Password too short')
-      .required('Password is required.'),
-    confirmPassword: Yup.string()
-      .oneOf([Yup.ref('regPassword')], 'Passwords do not match')
-      .required('Confirm password is required.'),
-    phoneNumber: Yup.string().required('Phone number is required'),
-  });
 
   // Notification Permission + FCM Token
   useEffect(() => {
@@ -98,14 +78,13 @@ export default function AuthScreen() {
           }),
         );
         Store.dispatch(setEmail({ email: '' }));
+        monitoring.track('login_success', { user_type: response.data.user_type });
+        monitoring.setUser({ id: response.data.id, email: response.data.email });
         showToast('Logged in successfully', 'success');
         setTimeout(() => navigateToScreen(navigation, 'Tab'), 1500);
       }
     } catch (error: any) {
-      console.log(
-        'LOGIN ERROR:',
-        JSON.stringify(error?.response?.data, null, 2),
-      );
+      monitoring.captureError(error, { flow: 'login' });
       const errMsg = error?.response?.data?.message || 'Something went wrong';
       if (error?.response?.data?.is_verfied === 0) {
         Store.dispatch(setRegData({ email: values.email }));

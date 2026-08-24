@@ -38,20 +38,20 @@
   "onboarding": {
     "welcome": "Bienvenue sur KikFix",
     "step1": {
-      "title": "Réparer vos Sneakers",
-      "description": "Services professionnels de réparation et restauration de sneakers"
+      "title": "Réservez des Fixers de confiance",
+      "description": "Trouvez des professionnels vérifiés pour vos services à domicile"
     },
     "step2": {
       "title": "Soins experts",
-      "description": "Nos techniciens certifiés redonnent vie à vos chaussures"
+      "description": "Des Fixers certifiés pour réparations, installations et entretien"
     },
     "step3": {
       "title": "Service rapide",
-      "description": "Délais d'exécution rapides avec qualité garantie"
+      "description": "Horaires flexibles avec des mises à jour claires"
     },
     "step4": {
       "title": "Commencer",
-      "description": "Réservez votre première réparation et découvrez la différence"
+      "description": "Réservez votre premier service à domicile et suivez-le dans l'app"
     },
     "skip": "Passer",
     "next": "Suivant",
@@ -69,11 +69,11 @@
   },
   "services": {
     "title": "Nos Services",
-    "sneakerRepair": "Réparation de Sneakers",
-    "soleReplacement": "Remplacement de Semelle",
-    "colorRestoration": "Restauration de Couleur",
-    "deepCleaning": "Nettoyage en Profondeur",
-    "customization": "Personnalisation",
+    "sneakerRepair": "Réparation domicile",
+    "soleReplacement": "Plomberie",
+    "colorRestoration": "Électricité",
+    "deepCleaning": "Nettoyage",
+    "customization": "Travaux sur mesure",
     "bookService": "Réserver un Service",
     "viewDetails": "Voir les Détails"
   },

@@ -41,20 +41,20 @@
     "choose": "سوقك الموثوق للخدمات المنزلية",
     "trusted": "موثوق من قِبل الآلاف من أصحاب المنازل والمتخصصين",
     "step1": {
-      "title": "صحح أحذيتك",
-      "description": "خدمات إصلاح وترميم الأحذية الاحترافية"
+      "title": "احجز فنيّين موثوقين",
+      "description": "اعثر على محترفي خدمات منزلية موثّقين في منطقتك"
     },
     "step2": {
       "title": "رعاية خبيرة",
-      "description": "يقوم فنيونا المعتمدون بإعادة الحياة لأحذيتك"
+      "description": "فنيّون معتمدون للإصلاح والتركيب والصيانة"
     },
     "step3": {
       "title": "خدمة سريعة",
-      "description": "سرعة في الإنجاز مع ضمان الجودة"
+      "description": "مواعيد مرنة مع تحديثات واضحة"
     },
     "step4": {
       "title": "ابدأ الآن",
-      "description": "احجز أول خدمة وتجربة الفرق"
+      "description": "احجز أول خدمة منزلية وتابعها من التطبيق"
     },
     "skip": "تخطى",
     "next": "التالي",
@@ -72,11 +72,11 @@
   },
   "services": {
     "title": "خدماتنا",
-    "sneakerRepair": "إصلاح الأحذية",
-    "soleReplacement": "استبدال النعل",
-    "colorRestoration": "ترميم اللون",
-    "deepCleaning": "تنظيف عميق",
-    "customization": "تخصيص",
+    "sneakerRepair": "إصلاح منزلي",
+    "soleReplacement": "سباكة",
+    "colorRestoration": "كهرباء",
+    "deepCleaning": "تنظيف",
+    "customization": "أعمال مخصصة",
     "bookService": "احجز خدمة",
     "viewDetails": "عرض التفاصيل"
   },

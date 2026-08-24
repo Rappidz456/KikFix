@@ -6,14 +6,21 @@ import BookingForm from '@/components/BookingForm';
 import SpecificServices from '@/components/SpecificService';
 import JobDetailsStep from '@/components/JobDetails';
 import Sorting from '@/json/sorting';
+import { isValidBookingStep } from '@/domain/booking';
 
+/**
+ * Maps KikFix booking domain steps (1–7) to UI.
+ * Step definitions: src/domain/booking/steps.ts
+ */
 export const StepRenderer = ({
   step,
   booking_flow,
   user_data,
   handlers,
 }: any) => {
-  switch (step) {
+  const safeStep = isValidBookingStep(step) ? step : 1;
+
+  switch (safeStep) {
     case 1:
       return (
         <ServiceCategoryStep
@@ -75,7 +82,7 @@ export const StepRenderer = ({
           item={Sorting}
           value={booking_flow.sortSelect}
           onChangeText={(text: string) => booking_flow.setSortSelect(text)}
-          step={step}
+          step={safeStep}
         />
       );
     case 7:

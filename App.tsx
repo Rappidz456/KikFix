@@ -21,67 +21,15 @@ import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { BottomSheetProvider } from '@/context/BottomSheetContext';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { DeviceEventEmitter } from 'react-native';
+import { buildDeepLinkFromNotificationData } from '@/utils/deepLink';
+import monitoring from '@/services/monitoring';
 
+// Keep noisy yellow boxes out of QA builds; prefer monitoring for real errors.
 LogBox.ignoreAllLogs();
 
-// 🔹 Build deep link from notification data
-function buildDeepLinkFromNotificationData(data: any): string | null {
-  try {
-    if (!data) return null;
+monitoring.init();
 
-    // 🔹 Step 1: Extract and parse the body (which may be a JSON string)
-    let parsedBody: any = data.body;
-    if (typeof parsedBody === 'string') {
-      try {
-        parsedBody = JSON.parse(parsedBody);
-      } catch (e) {
-        console.error('❌ Failed to parse notification body JSON:', e);
-        parsedBody = {};
-      }
-    }
-
-    // 🔹 Step 2: Extract bookingId and notification type with fallbacks
-    const bookingId = parsedBody?.booking_id || parsedBody?.id;
-    const notificationType = parsedBody?.notification_type;
-
-    if (!bookingId || !notificationType) {
-      console.warn('⚠️ Missing bookingId or notificationType', {
-        bookingId,
-        notificationType,
-      });
-      return null;
-    }
-
-    // 🔹 Step 4: Build the deep link dynamically
-    switch (notificationType) {
-      case 'Fixer Respond':
-        return `kikfix://app/Tab/${bookingId}?type=fixer_respond`;
-
-      case 'Fixer Complete Booking':
-        return `kikfix://app/Tab/${bookingId}?type=fixer_complete`;
-
-      case 'Fixer Start Job':
-        return `kikfix://app/Tab/${bookingId}?type=fixer_start_job`;
-
-      case 'Send Message':
-        return `kikfix://app/chat/${bookingId}`;
-
-      case 'Fixer Arrived':
-        return `kikfix://app/Tab/${bookingId}?type=fixer_arrived`;
-
-      case 'Fixer Counter Offer':
-        return `kikfix://app/Tab/${bookingId}?type=fixer_counter_offer`;
-
-      default:
-        return null;
-    }
-  } catch (error) {
-    console.error('❌ Error building deep link from notification data:', error);
-    return null;
-  }
-}
-
-// 🔹 Linking config
+// Deep-link config for kikfix://app/...
 const linking = {
   prefixes: ['kikfix://app'],
   config: {
@@ -96,9 +44,7 @@ const linking = {
       return url;
     }
 
-    // 2. Check if opened from FCM notification (killed state)
     const message = await messaging().getInitialNotification();
-    console.log('Initial FCM message:', message?.data);
     const deeplinkURL = buildDeepLinkFromNotificationData(message?.data);
     if (typeof deeplinkURL === 'string') {
       return deeplinkURL;
@@ -107,13 +53,10 @@ const linking = {
     return null;
   },
   subscribe(listener: (url: string) => void) {
-    // Handle standard deep links
     const onReceiveURL = ({ url }: { url: string }) => listener(url);
     const linkingSubscription = Linking.addEventListener('url', onReceiveURL);
 
-    // Handle notifications (background -> app open)
     const unsubscribe = messaging().onNotificationOpenedApp(remoteMessage => {
-      console.log('notification opened', remoteMessage);
       const url = buildDeepLinkFromNotificationData(remoteMessage.data);
       if (typeof url === 'string') {
         listener(url);
@@ -138,7 +81,6 @@ const InnerApp = () => {
 
       const authToken = await getAuthToken();
 
-      // Connect Pusher only when authenticated
       if (userId && authToken) {
         initializePusher({
           userId,
@@ -147,20 +89,21 @@ const InnerApp = () => {
           events: {
             NewMessage: data => {
               console.log('📩 New message:', data);
-              // 🔔 Show a toast or update UI
             },
             BookingUpdated: data => {
               console.log('🔄 Booking updated:', data);
-              // maybe trigger API refresh or navigation
             },
           },
           onConnected: () => console.log('Pusher connected'),
-          onError: err => console.error('Pusher error:', err),
+          onError: err => {
+            monitoring.captureError(err, { source: 'pusher' });
+            console.error('Pusher error:', err);
+          },
         });
       }
     };
     effect();
-  }, []);
+  }, [userId]);
 
   React.useEffect(() => {
     const unsubscribe = messaging().onNotificationOpenedApp(remoteMessage => {
@@ -177,19 +120,15 @@ const InnerApp = () => {
           try {
             parsed = JSON.parse(remoteMessage?.data?.body as string);
           } catch (e) {
-            console.error('Failed to parse notification body', e);
+            monitoring.captureError(e, { source: 'fcm_body_parse' });
             return null;
           }
         }
-        const bookingId = parsed?.booking_id; // fallback if API sends id
+        const bookingId = parsed?.booking_id;
         if (remoteMessage) {
-          console.log('Opened via notification:', remoteMessage);
           if (bookingId) {
             Store.dispatch(incrementUnreadCount(bookingId as string));
-            console.log('Incremented unread count for booking', bookingId);
           }
-        } else {
-          console.log('Opened directly via app icon (no notification)');
         }
         return;
       });
@@ -206,13 +145,10 @@ const InnerApp = () => {
           const unread = request?.unread_chat_count;
           if (unread && unread.total_unread_count > 0) {
             Store.dispatch(incrementUnreadCount(unread.booking_id));
-            console.log(
-              `✅ Set unread count for booking ${unread.booking_id}: ${unread.total_unread_count}`,
-            );
           }
         });
       } catch (error) {
-        console.log('❌ Error fetching dashboard:', error);
+        monitoring.captureError(error, { source: 'dashboard_unread' });
       }
     };
     chat_unread();

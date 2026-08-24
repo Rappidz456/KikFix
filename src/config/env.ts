@@ -100,10 +100,21 @@ export const validateEnvironment = () => {
     'NODE_ENV',
   ] as const;
 
+  const recommended = ['API_KEY', 'PUSHER_KEY'] as const;
+
   const missing = required.filter(key => !Config[key as keyof typeof Config]);
-  
+  const missingRecommended = recommended.filter(
+    key => !Config[key as keyof typeof Config],
+  );
+
   if (missing.length > 0) {
     console.warn('Missing required environment variables:', missing);
+  }
+  if (missingRecommended.length > 0) {
+    console.warn(
+      'Missing recommended environment variables (Places / Pusher):',
+      missingRecommended,
+    );
   }
 
   return missing.length === 0;
