@@ -18,9 +18,10 @@ export const ENV = {
       OTPSEND: '/api/send-otp',
       CODEVERIFY: '/api/verify-otp',
       LOCATION: '/api/get-fixer-list',
+      // Auth recovery (server routes; not credentials)
       VERIFY: '/api/password-verify-otp',
-      PASSWORDRESET: '/api/password-send-otp',
-      NEWPASSWORD: '/api/password-reset',
+      RECOVERY_SEND_OTP: '/api/password-send-otp',
+      RECOVERY_SET_PASSWORD: '/api/password-reset',
       SERVICEHISTORY: '/api/get-booking-history',
       BOOKINGDELETE: '/api/booking-delete',
       ACCEPTBOOKING: '/api/customer-accept-job',

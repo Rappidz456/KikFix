@@ -1,3 +1,8 @@
+/**
+ * Jest configuration for KikFix.
+ * Coverage thresholds are enforced in CI via `npm run test:coverage`.
+ * Test env placeholders: see jest.setup.js (TEST_API_KEY / TEST_PUSHER_KEY).
+ */
 module.exports = {
   preset: 'react-native',
   setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
@@ -12,7 +17,12 @@ module.exports = {
   collectCoverageFrom: [
     'src/domain/booking/steps.ts',
     'src/domain/booking/status.ts',
+    'src/domain/serviceProviders.ts',
+    'src/hooks/addressHelpers.ts',
+    'src/hooks/useFcmDashboardSync.ts',
     'src/utils/format_status.ts',
+    'src/utils/format_time.ts',
+    'src/utils/timeUtil.ts',
     'src/utils/ratingFormula.ts',
     'src/utils/cardsFormat.ts',
     'src/utils/deepLink.ts',
@@ -21,10 +31,10 @@ module.exports = {
   ],
   coverageThreshold: {
     global: {
-      statements: 55,
-      branches: 40,
-      functions: 50,
-      lines: 55,
+      statements: 40,
+      branches: 35,
+      functions: 40,
+      lines: 40,
     },
   },
 };

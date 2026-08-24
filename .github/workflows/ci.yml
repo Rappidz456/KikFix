@@ -25,15 +25,13 @@ jobs:
         run: npm ci
 
       - name: Lint
-        run: npm run lint -- --max-warnings=200
-        continue-on-error: true
+        run: npm run lint
 
       - name: Typecheck
         run: npm run typecheck
-        continue-on-error: true
 
-      - name: Unit tests
-        run: npm test -- --coverage --watchAll=false
+      - name: Unit tests with coverage
+        run: npm run test:coverage
 
       - name: License inventory
         run: npm run licenses
@@ -45,3 +43,17 @@ jobs:
           name: coverage
           path: coverage/
           if-no-files-found: ignore
+
+  dependency-audit:
+    name: npm audit (informational)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - name: Production dependency audit
+        run: npm audit --production --audit-level=high
