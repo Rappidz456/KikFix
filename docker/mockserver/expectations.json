@@ -1,0 +1,28 @@
+[
+  {
+    "httpRequest": {
+      "method": "GET",
+      "path": "/health"
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "Content-Type": ["application/json"]
+      },
+      "body": "{\"status\":\"ok\",\"service\":\"kikfix-api-mock\"}"
+    }
+  },
+  {
+    "httpRequest": {
+      "method": "POST",
+      "path": "/api/login"
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "Content-Type": ["application/json"]
+      },
+      "body": "{\"api_token\":\"mock-token\",\"user_type\":\"customer\",\"id\":1,\"email\":\"demo@kikfix.test\",\"username\":\"demo\",\"first_name\":\"Demo\",\"last_name\":\"User\",\"status\":1,\"contact_number\":\"+10000000000\",\"profile_image\":null}"
+    }
+  }
+]

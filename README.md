@@ -64,7 +64,20 @@ Required keys (see `env.example`):
 
 Templates: `env.example` (dev), `env.staging`, `env.production`.
 
-### Run
+### Run with Docker (isolated tooling)
+
+```bash
+cp env.example .env   # or Copy-Item on Windows
+docker compose up --build
+```
+
+This starts:
+- **metro** on port `8081` (React Native bundler)
+- **api-mock** on port `1080` (optional MockServer for offline smoke checks)
+
+Point a device/emulator at Metro (`localhost:8081` / `10.0.2.2:8081`). Native builds still use Android Studio / Xcode on the host. Production API hosts remain configured via `.env`.
+
+### Run (host)
 
 ```bash
 npm start                 # Metro
