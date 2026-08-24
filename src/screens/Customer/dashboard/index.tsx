@@ -44,24 +44,12 @@ import IMAGES from '../../../constants/Images';
 import { colors, typography } from '../../../design-system';
 import Select from '../../../components/Dropdown';
 import { format, addDays, isToday, isTomorrow } from 'date-fns';
-
-interface ServiceProvider {
-  id: number;
-  name: string;
-  image: string;
-  rating: number;
-  reviewCount: number;
-  distance: string;
-  distanceValue: number;
-  responseTime: string;
-  hourlyRate: number;
-  specialties: string[];
-  isVerified: boolean;
-  isAvailable: boolean;
-  completedJobs: number;
-  availableTimeSlots: string[];
-  serviceAreas: string[];
-}
+import {
+  MOCK_SERVICE_PROVIDERS,
+  filterProvidersByTiming,
+  partitionProvidersByAvailability,
+  type ServiceProvider,
+} from '@/domain/serviceProviders';
 
 interface LocationData {
   address: string;
@@ -90,81 +78,6 @@ interface ServiceProvidersProps {
   onNext: () => void;
 }
 
-const mockProviders: ServiceProvider[] = [
-  {
-    id: 1,
-    name: 'John Smith',
-    image:
-      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face',
-    rating: 4.8,
-    reviewCount: 127,
-    distance: '0.8 miles',
-    distanceValue: 0.8,
-    responseTime: '10 mins',
-    hourlyRate: 50,
-    specialties: ['Plumbing', 'Emergency Repairs'],
-    isVerified: true,
-    isAvailable: true,
-    completedJobs: 234,
-    availableTimeSlots: ['8-10', '10-12', '14-16', '16-18', 'now', 'within-2h'],
-    serviceAreas: ['Springfield', 'Downtown', 'Westside'],
-  },
-  {
-    id: 2,
-    name: 'Sarah Johnson',
-    image:
-      'https://images.unsplash.com/photo-1494790108755-2616c9564b68?w=150&h=150&fit=crop&crop=face',
-    rating: 4.9,
-    reviewCount: 89,
-    distance: '1.2 miles',
-    distanceValue: 1.2,
-    responseTime: '15 mins',
-    hourlyRate: 55,
-    specialties: ['Electrical', 'Smart Home'],
-    isVerified: true,
-    isAvailable: true,
-    completedJobs: 156,
-    availableTimeSlots: ['10-12', '12-14', '16-18', '18-20'],
-    serviceAreas: ['Springfield', 'Eastside', 'Midtown'],
-  },
-  {
-    id: 3,
-    name: 'Mike Davis',
-    image:
-      'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face',
-    rating: 4.7,
-    reviewCount: 203,
-    distance: '2.1 miles',
-    distanceValue: 2.1,
-    responseTime: '25 mins',
-    hourlyRate: 45,
-    specialties: ['HVAC', 'Maintenance'],
-    isVerified: true,
-    isAvailable: false,
-    completedJobs: 278,
-    availableTimeSlots: ['8-10', '14-16'],
-    serviceAreas: ['Springfield', 'Northside'],
-  },
-  {
-    id: 4,
-    name: 'Lisa Chen',
-    image:
-      'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face',
-    rating: 4.9,
-    reviewCount: 145,
-    distance: '1.5 miles',
-    distanceValue: 1.5,
-    responseTime: '12 mins',
-    hourlyRate: 60,
-    specialties: ['Plumbing', 'Bathroom Renovation'],
-    isVerified: true,
-    isAvailable: true,
-    completedJobs: 189,
-    availableTimeSlots: ['8-10', '12-14', '16-18', 'within-4h'],
-    serviceAreas: ['Springfield', 'Downtown', 'Southside'],
-  },
-];
-
 const ServiceProviders = ({
   serviceName,
   location,
@@ -173,33 +86,14 @@ const ServiceProviders = ({
   onProviderSelect,
   onNext,
 }: ServiceProvidersProps) => {
-  const filteredProviders = mockProviders.filter(provider => {
-    const isTimeSlotAvailable = provider.availableTimeSlots.includes(
-      timing.timeSlot,
-    );
-    const isUrgencyCompatible =
-      timing.urgency === 'emergency'
-        ? provider.availableTimeSlots.some(
-            slot => slot.includes('now') || slot.includes('within'),
-          )
-        : timing.urgency === 'urgent'
-        ? provider.availableTimeSlots.some(
-            slot => slot.includes('within') || provider.isAvailable,
-          )
-        : true;
-    const isWithinRange = provider.distanceValue <= 5;
-
-    return isTimeSlotAvailable && isUrgencyCompatible && isWithinRange;
-  });
-
-  const availableProviders = filteredProviders.filter(
-    provider => provider.isAvailable,
+  const filteredProviders = filterProvidersByTiming(
+    MOCK_SERVICE_PROVIDERS,
+    timing,
   );
-  const unavailableProviders = filteredProviders.filter(
-    provider => !provider.isAvailable,
-  );
+  const { available: availableProviders, unavailable: unavailableProviders } =
+    partitionProvidersByAvailability(filteredProviders);
 
-  const getUrgencyBadgeColor = () => {
+const getUrgencyBadgeColor = () => {
     switch (timing.urgency) {
       case 'emergency':
         return '#ef4444';
@@ -414,7 +308,7 @@ const ServiceProviders = ({
           </View>
         </View>
         <FlatList
-          data={mockProviders}
+          data={MOCK_SERVICE_PROVIDERS}
           renderItem={renderProviderItem}
           keyExtractor={item => item.id.toString()}
           scrollEnabled={false}
