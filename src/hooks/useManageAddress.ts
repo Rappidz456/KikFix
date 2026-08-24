@@ -13,6 +13,12 @@ import StackParamList from '@/types/stack';
 import { Store } from '@/redux/Store/store';
 import { setBookingData } from '@/redux/Reducers/bookingSlice';
 import { useBookingData } from '@/utils/reduxVar';
+import monitoring from '@/services/monitoring';
+import {
+  buildAddressPayload,
+  buildFullAddressLabel,
+  normalizeAddressList,
+} from '@/hooks/addressHelpers';
 
 export const useManageAddresses = () => {
   const [loading, setLoading] = useState<boolean>(false);
@@ -28,15 +34,9 @@ export const useManageAddresses = () => {
     setLoading(true);
     try {
       const response = await getAddresses();
-      if (response && Array.isArray(response)) {
-        setAddresses(response);
-      } else if (response?.data && Array.isArray(response.data)) {
-        setAddresses(response.data); // if API returns { data: [...] }
-      } else {
-        setAddresses([]);
-      }
+      setAddresses(normalizeAddressList(response));
     } catch (error) {
-      console.log('Error fetching addresses:', error);
+      monitoring.captureError(error, { source: 'fetch_addresses' });
       setAddresses([]);
     } finally {
       setLoading(false);
@@ -44,15 +44,7 @@ export const useManageAddresses = () => {
   };
 
   const handleCreateAddress = async (values: any, step: number) => {
-    const payload = {
-      address: values.address1,
-      address2: values.address2,
-      postal_code: values.postalCode,
-      address_type: values.type,
-      lat: values.lat,
-      long: values.long,
-    };
-    console.log(payload);
+    const payload = buildAddressPayload(values);
     setSaveLoading(true);
 
     try {
@@ -60,16 +52,7 @@ export const useManageAddresses = () => {
 
       if (response) {
         showToast('Address saved successfully!', 'success');
-        const fullAddress = [
-          values.address1,
-          values.address2,
-          values.postalCode,
-          values.type,
-          values.lat,
-          values.long,
-        ]
-          .filter(Boolean)
-          .join(', ');
+        const fullAddress = buildFullAddressLabel(values);
 
         Store.dispatch(
           setBookingData({
@@ -92,24 +75,16 @@ export const useManageAddresses = () => {
       return;
     } catch (error) {
       showToast('Error saving address', 'error');
-      console.log(error);
+      monitoring.captureError(error, { source: 'create_address' });
     } finally {
       setSaveLoading(false);
     }
   };
 
   const handleUpdateAddress = async (values: any, id: number | string) => {
-    const payload = {
-      address: values.address1,
-      address2: values.address2,
-      postal_code: values.postalCode,
-      address_type: values.type,
-      lat: values.lat,
-      long: values.long,
-    };
+    const payload = buildAddressPayload(values);
     setSaveLoading(true);
     try {
-      console.log(payload);
       const response = await updateAddress(id as string, payload);
       if (response) {
         showToast('Address updated successfully!', 'success');
@@ -120,7 +95,7 @@ export const useManageAddresses = () => {
       setSaveLoading(false);
     } catch (error) {
       showToast('Error updating address', 'error');
-      console.log(error);
+      monitoring.captureError(error, { source: 'update_address' });
     } finally {
       setSaveLoading(false);
     }
@@ -135,7 +110,7 @@ export const useManageAddresses = () => {
       }
       return response;
     } catch (error) {
-      console.log(error);
+      monitoring.captureError(error, { source: 'delete_address' });
     }
   };
 
