@@ -188,7 +188,7 @@ const CreditCardManager = () => {
                     placeholder="MM/YY"
                     maxLength={5}
                     value={values.expiration as string}
-                    onChangeText={text => {
+                    onChangeText={(text: string) => {
                       const formatted = formatExpiryInput(text);
                       handleChange('expiration')(formatted);
                       if (formatted.length === 5) {

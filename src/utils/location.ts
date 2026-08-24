@@ -6,7 +6,6 @@ import { request, PERMISSIONS, RESULTS } from 'react-native-permissions';
 import ENV from '@/config/env';
 import { setUserData } from '@/redux/Reducers/userSlice';
 import { Store } from '@/redux/Store/store';
-import { useUserData } from './reduxVar';
 
 // ---------------------------------------------------
 //  Types
@@ -96,7 +95,8 @@ export const getCurrentLocation = async (): Promise<LocationResult | null> => {
  * Useful for onboarding, profile setup, or auto-location updates.
  */
 export const get_Current_Location = (): void => {
-  const user_data = useUserData();
+  // Prefer reading user snapshot from the store — hooks are not valid here.
+  const user_data = Store.getState()?.user?.user;
 
   Geolocation.getCurrentPosition(
     async position => {
@@ -113,9 +113,9 @@ export const get_Current_Location = (): void => {
             address: formattedAddress,
           } as any),
         );
-      } catch (err) {}
+      } catch (_err) {}
     },
-    error => {},
+    _error => {},
     {
       enableHighAccuracy: true,
       timeout: 15000,

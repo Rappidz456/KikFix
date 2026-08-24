@@ -14,7 +14,7 @@ import {
   verticalScale,
   fontScale,
 } from '../../utils/screenSize';
-import InputProps from '../../types/input';
+import type { InputProps } from '../../types/input';
 
 const InputField = forwardRef<RNTextInput, InputProps>(
   (

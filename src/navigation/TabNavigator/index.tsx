@@ -11,7 +11,6 @@ import FixedHeader from '@/components/NavBar';
 import AnimatedTabItem from '@/components/AnimatedTab';
 import { verticalScale } from '@/utils/screenSize';
 import StackParamList from '@/types/stack';
-import TabBarButton from '@/components/TabBarBtn';
 
 const Tab = createBottomTabNavigator<StackParamList>();
 

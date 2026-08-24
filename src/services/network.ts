@@ -1,6 +1,5 @@
 import { Alert } from 'react-native';
 import {
-  getOTPInstance,
   locationServices,
   saveBookingsInstance,
   auth_Instance,

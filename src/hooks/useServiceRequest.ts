@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React from 'react';
 import { Alert, BackHandler } from 'react-native';
 import { useSelector } from 'react-redux';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -207,8 +207,8 @@ export const useServiceRequest = () => {
 
   const getSpecificServices = async (
     id: number,
-    per_page?: string | number,
-    page?: number | string,
+    _per_page?: string | number,
+    _page?: number | string,
   ) => {
     booking_flow.setLoading(true);
     try {

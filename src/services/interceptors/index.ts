@@ -1,6 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
-import { ENV, isDevelopment } from '../../config/env';
 
 export const auth_Instance = axios.create({
   headers: {

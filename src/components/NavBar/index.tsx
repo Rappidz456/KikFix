@@ -253,7 +253,9 @@ const FixedHeader = ({
                   customStyle={{
                     width: horizontalScale(378),
                   }}
-                  onChangeText={text => onSearchChange && onSearchChange(text)}
+                  onChangeText={(text: string) =>
+                    onSearchChange && onSearchChange(text)
+                  }
                   onBlur={() => {}}
                 />
               </View>

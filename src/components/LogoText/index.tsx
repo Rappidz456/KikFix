@@ -5,7 +5,7 @@ import {
   horizontalScale,
 } from '../../utils/screenSize';
 import { colors, typography } from '../../design-system';
-import LogoWithTextProps from '../../types/logoText';
+import type { LogoWithTextProps } from '../../types/logoText';
 
 const LogoText: React.FC<LogoWithTextProps> = ({
   logoSource,

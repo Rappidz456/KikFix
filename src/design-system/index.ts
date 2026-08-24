@@ -6,13 +6,11 @@ export * from './spacing';
 // Import values for design system configuration
 import { 
   colors, 
-  getColor, 
   colorAccessibility 
 } from './colors';
 
 import { 
   typography, 
-  typographyClasses
 } from './typography';
 
 import { spacing } from './spacing';

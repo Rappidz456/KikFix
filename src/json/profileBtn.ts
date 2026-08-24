@@ -5,7 +5,6 @@ import {
   CreditCard,
   HelpCircle,
   LogOut,
-  Languages,
   LanguagesIcon,
 } from 'lucide-react-native';
 

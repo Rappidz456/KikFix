@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 /** Keys used for AsyncStorage */
 const TIMERS_STORAGE_KEY = 'job_timers';
-const BACKGROUND_TIME_KEY = 'app_background_time';
+const _BACKGROUND_TIME_KEY = 'app_background_time';
 
 /**
  * Save all timers (by booking/job) into AsyncStorage.
